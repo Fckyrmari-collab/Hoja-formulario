@@ -237,8 +237,9 @@ button:hover {
 /* ===== LISTA DE CURSOS EN VISTA PREVIA ===== */
 
 .vista-previa ul {
-    margin-left: 20px;
     margin-top: 10px;
+    margin-bottom: 10px;
+    list-style-position: inside;
 }
 
 .vista-previa li {
@@ -285,4 +286,131 @@ textarea:focus,
 /* PREVENIR COLOR EN SELECCIÓN O SELECCIÓN DE ARCHIVOS */
 input[type="file"] {
     background-color: white !important;
+}
+
+/* ===== SESIÓN EN EL HEADER ===== */
+
+.usuario-sesion {
+    margin-top: 10px;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 15px;
+}
+
+.usuario-sesion button {
+    background-color: white;
+    color: #d85b8a;
+    margin: 0;
+}
+
+.usuario-sesion button:hover {
+    background-color: #fff0f5;
+}
+
+
+/* ===== LOGIN Y REGISTRO ===== */
+
+.acceso {
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cambiar-pantalla {
+    text-align: center;
+    margin-top: 15px;
+}
+
+/* Botón que se ve como un enlace */
+button.enlace {
+    background: none;
+    color: #d85b8a;
+    padding: 0;
+    margin: 0;
+    font-size: inherit;
+    text-decoration: underline;
+}
+
+button.enlace:hover {
+    background: none;
+    color: #b8466f;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ===== MENSAJES ===== */
+
+.mensaje {
+    padding: 10px 14px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.mensaje.error {
+    background-color: #fdecee;
+    border: 1px solid #f5a3ad;
+    color: #b3261e;
+}
+
+.mensaje.exito {
+    background-color: #eaf7ee;
+    border: 1px solid #9fd6ad;
+    color: #1e6b34;
+}
+
+.nota {
+    font-size: 14px;
+    color: #888;
+    margin-top: 6px;
+}
+
+.centrado {
+    text-align: center;
+}
+
+
+/* ===== FOTO EN LA HOJA DE VIDA ===== */
+
+.foto-hoja {
+    display: block;
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #f7b6ca;
+    margin: 0 auto 15px;
+}
+
+
+/* ===== TABLA DEL RECLUTADOR ===== */
+
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+.tabla-hojas {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.tabla-hojas th,
+.tabla-hojas td {
+    border: 1px solid #f3c5d5;
+    padding: 8px;
+    text-align: left;
+}
+
+.tabla-hojas th {
+    background-color: #fff0f5;
+    color: #d85b8a;
 }

@@ -1,73 +1,74 @@
 import { useState } from "react";
+import { vacio } from "../validaciones.js";
 
 function FormularioAcademico({ datos, setDatos, anterior, siguiente }) {
   // Estado local solo para capturar el texto del nuevo curso a agregar
   const [nuevoCurso, setNuevoCurso] = useState("");
+  const [error, setError] = useState("");
 
-  // Función para actualizar campos sencillos de datos académicos (nivel, título, institucion, etc.)
+  // Actualiza campos sencillos (nivel, título, institución, graduación)
   const actualizar = (campo, valor) => {
-    setDatos((prev) => ({
-      ...prev,
-      [campo]: valor
-    }));
+    setDatos((prev) => ({ ...prev, [campo]: valor }));
   };
 
-  // Función para agregar un curso al arreglo dinámico
   const agregarCurso = () => {
-    if (nuevoCurso.trim() === "") {
-      alert("Por favor ingrese el nombre del curso.");
+    const curso = nuevoCurso.trim();
+    if (curso === "") {
+      setError("Por favor ingrese el nombre del curso.");
       return;
     }
-
-    setDatos((prev) => ({
-      ...prev,
-      cursos: [...(prev.cursos || []), nuevoCurso.trim()]
-    }));
-
+    if (datos.cursos.some((c) => c.toLowerCase() === curso.toLowerCase())) {
+      setError("Ese curso ya está en la lista.");
+      return;
+    }
+    setError("");
+    setDatos((prev) => ({ ...prev, cursos: [...prev.cursos, curso] }));
     setNuevoCurso("");
   };
 
-  // Función para eliminar un curso del arreglo por su índice
   const eliminarCurso = (indice) => {
     setDatos((prev) => ({
       ...prev,
-      cursos: (prev.cursos || []).filter((_, i) => i !== indice)
+      cursos: prev.cursos.filter((_, i) => i !== indice)
     }));
+  };
+
+  const validar = () => {
+    if ([datos.nivel, datos.titulo, datos.institucion, datos.graduacion].some(vacio)) {
+      return "Por favor, complete todos los campos académicos antes de continuar.";
+    }
+    const anio = Number(datos.graduacion);
+    const limite = new Date().getFullYear() + 6;
+    if (!/^\d{4}$/.test(datos.graduacion.trim()) || anio < 1950 || anio > limite) {
+      return `El año de graduación debe tener 4 dígitos (entre 1950 y ${limite}).`;
+    }
+    if (datos.cursos.length === 0) {
+      return "Debe agregar al menos un curso.";
+    }
+    return "";
   };
 
   const continuar = (e) => {
     e.preventDefault();
-   
-    if (
-        datos.nivel.trim() === "" ||
-        datos.titulo.trim() === "" ||
-        datos.institucion.trim() === "" ||
-        datos.graduacion.trim() === ""
-    ) {
-        alert("Por favor, complete todos los campos académicos antes de continuar.");
-        return;
-    }
-     
-    if (datos.cursos.length === 0) {
-
-        alert("Debe agregar al menos un curso.");
-        return;
-
-    }
-     siguiente();
-};
+    const problema = validar();
+    setError(problema);
+    if (!problema) siguiente();
+  };
 
   return (
     <div className="formulario">
       <h2>Información Académica</h2>
 
-      <form onSubmit={continuar}>
+      {error && <p className="mensaje error">{error}</p>}
+
+      <form onSubmit={continuar} noValidate>
         <div className="grupo">
           <label>Nivel Educativo</label>
           <input
             type="text"
             placeholder="Ejemplo: Tecnólogo, Profesional..."
-            value={datos.nivel || ""}
+            maxLength={100}
+            value={datos.nivel}
             onChange={(e) => actualizar("nivel", e.target.value)}
           />
         </div>
@@ -77,7 +78,8 @@ function FormularioAcademico({ datos, setDatos, anterior, siguiente }) {
           <input
             type="text"
             placeholder="Ejemplo: Analista y Desarrollador de Software"
-            value={datos.titulo || ""}
+            maxLength={150}
+            value={datos.titulo}
             onChange={(e) => actualizar("titulo", e.target.value)}
           />
         </div>
@@ -87,7 +89,8 @@ function FormularioAcademico({ datos, setDatos, anterior, siguiente }) {
           <input
             type="text"
             placeholder="Nombre de la institución"
-            value={datos.institucion || ""}
+            maxLength={150}
+            value={datos.institucion}
             onChange={(e) => actualizar("institucion", e.target.value)}
           />
         </div>
@@ -96,8 +99,10 @@ function FormularioAcademico({ datos, setDatos, anterior, siguiente }) {
           <label>Año de Graduación</label>
           <input
             type="text"
+            inputMode="numeric"
             placeholder="Ejemplo: 2025"
-            value={datos.graduacion || ""}
+            maxLength={4}
+            value={datos.graduacion}
             onChange={(e) => actualizar("graduacion", e.target.value)}
           />
         </div>
@@ -109,8 +114,16 @@ function FormularioAcademico({ datos, setDatos, anterior, siguiente }) {
             <input
               type="text"
               placeholder="Nombre del curso"
+              maxLength={150}
               value={nuevoCurso}
               onChange={(e) => setNuevoCurso(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter agrega el curso en vez de enviar el formulario
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  agregarCurso();
+                }
+              }}
             />
             <button type="button" onClick={agregarCurso}>
               + Agregar Curso
@@ -120,14 +133,11 @@ function FormularioAcademico({ datos, setDatos, anterior, siguiente }) {
 
         {/* LISTADO DE CURSOS AGREGADOS */}
         <div className="lista-cursos">
-          {datos.cursos && datos.cursos.length > 0 ? (
+          {datos.cursos.length > 0 ? (
             datos.cursos.map((curso, indice) => (
               <div className="curso-item" key={indice}>
                 <span>✓ {curso}</span>
-                <button
-                  type="button"
-                  onClick={() => eliminarCurso(indice)}
-                >
+                <button type="button" onClick={() => eliminarCurso(indice)}>
                   Eliminar
                 </button>
               </div>
@@ -141,9 +151,7 @@ function FormularioAcademico({ datos, setDatos, anterior, siguiente }) {
           <button type="button" onClick={anterior}>
             Anterior
           </button>
-          <button type="submit">
-            Siguiente
-          </button>
+          <button type="submit">Siguiente</button>
         </div>
       </form>
     </div>
